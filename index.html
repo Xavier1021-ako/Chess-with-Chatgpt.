@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#151a22"><title>Chess with ChatGPT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#11151b;--panel:#1b222c;--panel2:#222b37;--line:#303b49;--text:#edf2f7;--muted:#9aa8b8;--accent:#a3d160;--light:#e8edf0;--dark:#77917f;--gold:#e8c66a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#263544 0,transparent 50%),var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif;min-height:100vh}
+header{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1240px)/2));background:#11151bdc;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.5px}.logo{width:34px;height:34px;border-radius:10px;background:var(--accent);color:#172018;display:grid;place-items:center;font-size:22px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.8px;font-weight:700}.topright{font:12px 'DM Mono';color:var(--muted)}
+main{max-width:1240px;margin:30px auto;padding:0 20px;display:grid;grid-template-columns:minmax(320px, min(66vw,690px)) minmax(290px,1fr);gap:24px;align-items:start}
+.board-area{min-width:0}.board-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.player{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}.avatar{width:34px;height:34px;border-radius:10px;background:#2a3542;display:grid;place-items:center;font-size:18px}.player strong{color:var(--text);display:block}.tag{font:10px 'DM Mono';color:var(--accent);border:1px solid #536b3e;padding:4px 7px;border-radius:5px}
+.board-wrap{position:relative;width:100%;aspect-ratio:1;border:8px solid #202a34;border-radius:9px;box-shadow:0 20px 55px #0007;overflow:hidden;background:#202a34}.board{width:100%;height:100%;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);position:relative;touch-action:pan-y}
+.square{border:0;position:relative;display:grid;place-items:center;padding:0;cursor:pointer;font-size:clamp(26px,6.1vw,62px);line-height:1;user-select:none}.square.light{background:var(--light);color:#17202a}.square.dark{background:var(--dark);color:#17202a}.square.selected{box-shadow:inset 0 0 0 4px #f3dc65}.square.last{background-image:linear-gradient(#e6d66c77,#e6d66c77)}.square.legal:after{content:"";width:25%;height:25%;border-radius:50%;background:#14231f48;position:absolute}.square.capture:after{content:"";position:absolute;inset:4px;border:5px solid #14231f55;border-radius:50%}.piece{filter:drop-shadow(0 2px 1px #0005);z-index:1}.coords{position:absolute;font:10px 'DM Mono';opacity:.75;pointer-events:none}.coord-file{right:4px;bottom:2px}.coord-rank{left:4px;top:2px}.board-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.board-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:13px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 12px;border-radius:8px;font:600 12px Manrope;cursor:pointer}.btn:hover{border-color:#728397}.btn.active{background:#34452a;border-color:#718d4d;color:#d9f4b7}.btn.primary{background:var(--accent);border-color:var(--accent);color:#1a2417}.btn:disabled{opacity:.4;cursor:not-allowed}.controls-left,.controls-right{display:flex;gap:7px;flex-wrap:wrap}
+.side{display:flex;flex-direction:column;gap:14px}.card{background:linear-gradient(150deg,#202936,#19212b);border:1px solid var(--line);border-radius:13px;overflow:hidden}.card-head{padding:15px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.card-head h2{font-size:14px;margin:0}.online{font:10px 'DM Mono';color:var(--accent)}.chat{height:265px;overflow:auto;padding:15px;display:flex;flex-direction:column;gap:12px}.msg{font-size:12px;line-height:1.55;max-width:94%;padding:10px 12px;border-radius:10px;background:#2a3542;color:#e4eaf0;white-space:pre-wrap}.msg.user{align-self:flex-end;background:#34452a}.msg.ai{align-self:flex-start}.chat-form{padding:12px;border-top:1px solid var(--line);display:flex;gap:8px}.chat-form input,.setting-input{min-width:0;flex:1;background:#121820;border:1px solid var(--line);border-radius:8px;padding:10px;color:var(--text);font:12px Manrope;outline:none}.chat-form input:focus,.setting-input:focus{border-color:#829e5c}.send{width:38px;border:0;border-radius:8px;background:var(--accent);color:#172018;font-size:17px;cursor:pointer}
+.moves{padding:12px 15px;min-height:65px;max-height:145px;overflow:auto;font:12px 'DM Mono';color:var(--muted);display:grid;grid-template-columns:32px 1fr 1fr;gap:7px}.moves span:nth-child(3n+1){color:#6e7c8b}.move-current{color:var(--gold)!important}.settings{padding:14px 15px;display:grid;gap:10px}.setting-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);gap:12px}.setting-row label{color:var(--text)}.setting-input{max-width:150px;padding:7px}.queue{padding:12px 15px;font:11px 'DM Mono';color:var(--muted);min-height:38px}.queue b{color:var(--gold)}.footer{color:#748394;text-align:center;font-size:10px;padding:24px}
+@media(max-width:850px){main{grid-template-columns:1fr;max-width:680px;margin:20px auto}.side{display:grid;grid-template-columns:1fr 1fr}.chat-card{grid-column:1/-1;grid-row:1}.chat{height:180px}.board-top{margin-bottom:8px}}
+@media(max-width:520px){header{height:58px;padding:0 14px}.topright{display:none}main{padding:0 10px;margin:14px auto;gap:15px}.board-wrap{border-width:5px}.side{display:flex}.square{font-size:clamp(29px,10vw,48px)}.board-controls .btn{padding:8px 9px;font-size:11px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">♞</div><div>CHESS WITH CHATGPT<small>THE BOARDROOM</small></div></div><div class="topright">XAVIER VS AI · LIVE MATCH</div></header>
+<main>
+<section class="board-area">
+ <div class="board-top"><div class="player"><div class="avatar">🧑‍💻</div><div><strong>Xavier</strong>You · White</div></div><span class="tag">YOUR TURN</span></div>
+ <div class="board-wrap"><div id="board" class="board" aria-label="Chess board"></div><svg id="arrows" class="board-overlay" viewBox="0 0 800 800"></svg></div>
+ <div class="board-top" style="margin:13px 0 0"><div class="player"><div class="avatar">🤖</div><div><strong>ChatGPT</strong>AI · Black</div></div><span class="tag" id="status">READY</span></div>
+ <div class="board-controls"><div class="controls-left"><button class="btn" id="newGame">↻ New game</button><button class="btn" id="undo">↶ Undo</button><button class="btn" id="arrowsToggle">➤ Arrows: OFF</button><button class="btn" id="clearArrows">Clear</button></div><div class="controls-right"><button class="btn" id="flip">⇅ Flip</button><button class="btn primary" id="resign">Resign</button></div></div>
+</section>
+<aside class="side">
+ <section class="card chat-card"><div class="card-head"><h2>💬 Chat with your opponent</h2><span class="online">● ONLINE</span></div><div class="chat" id="chat"><div class="msg ai">Yo Xavier. ♟️ Ready to play? I'm Black. Try not to hang your queen in the opening. 💀</div></div><form class="chat-form" id="chatForm"><input id="chatInput" placeholder="Talk chess, ask for analysis..." autocomplete="off"><button class="send" aria-label="Send">➤</button></form></section>
+ <section class="card"><div class="card-head"><h2>Move history</h2><span class="online" id="moveCount">0 PLY</span></div><div class="moves" id="moves"><span>—</span><span>Game not started</span></div></section>
+ <section class="card"><div class="card-head"><h2>⚡ Premove queue</h2><span class="online" id="queueCount">0 QUEUED</span></div><div class="queue" id="queue">Queue moves while ChatGPT is thinking. Select a piece and destination.</div><div style="padding:0 15px 13px"><button class="btn" id="clearQueue">Clear queue</button></div></section>
+ <section class="card"><div class="card-head"><h2>Settings</h2><span class="online">LOCAL</span></div><div class="settings"><div class="setting-row"><label for="apiUrl">AI endpoint</label><input class="setting-input" id="apiUrl" value="/api/move" aria-label="AI endpoint"></div><div class="setting-row"><label for="autoPremove">Auto-play premoves</label><input type="checkbox" id="autoPremove" checked></div><div class="setting-row"><label for="showCoords">Board coordinates</label><input type="checkbox" id="showCoords" checked></div><div class="setting-row"><label for="sound">Sound effects</label><input type="checkbox" id="sound"></div></div></section>
+</aside>
+</main><div class="footer">A chess project by Xavier · AI opponent requires a deployed API endpoint · Your API key should never go in this website.</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script>
+(() => {
+const game = new Chess();
+const board = document.getElementById('board'), arrowsSvg = document.getElementById('arrows');
+const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
+let selected=null,legal=[],flipped=false,arrowsOn=false,annotations=[],queue=[],thinking=false,lastMove=null,dragStart=null;
+const files='abcdefgh';
+const $=id=>document.getElementById(id);
+function squareName(file,rank){return files[file]+(8-rank)}
+function coords(name){let f=files.indexOf(name[0]),r=8-Number(name[1]);return flipped?{x:7-f,y:7-r}:{x:f,y:r}}
+function render(){
+ board.innerHTML=''; const rows=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7],cols=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];
+ rows.forEach((r,ri)=>cols.forEach((f,ci)=>{const sq=squareName(f,r),p=game.get(sq),el=document.createElement('button');el.type='button';el.className='square '+((ri+ci)%2?'dark':'light');el.dataset.square=sq; if(lastMove&&(lastMove.from===sq||lastMove.to===sq))el.classList.add('last');if(selected===sq)el.classList.add('selected');if(legal.includes(sq))el.classList.add(p?'capture':'legal');if(p){let k=(p.color==='w'?'w':'b')+p.type;let span=document.createElement('span');span.className='piece';span.textContent=glyph[k];span.style.color=p.color==='w'?'#fff':'#17202a';span.style.textShadow=p.color==='w'?'0 1px 2px #1d2833,0 0 1px #17202a':'0 1px 1px #ffffff66';el.append(span)}if($('showCoords').checked&&((flipped?ri===7:ri===7)||(flipped?ci===7:ci===0))){let c=document.createElement('span');c.className='coords '+(ri===7?'coord-file':'coord-rank');c.textContent=ri===7?files[f]:(8-r);el.append(c)}el.addEventListener('click',()=>clickSquare(sq));el.addEventListener('contextmenu',e=>{e.preventDefault();if(!dragStart)dragStart=sq;else{addArrow(dragStart,sq);dragStart=null}});el.addEventListener('pointerdown',e=>{if(e.button===2)dragStart=sq});el.addEventListener('pointerup',e=>{if(e.button===2&&dragStart&&dragStart!==sq){addArrow(dragStart,sq);dragStart=null}});board.append(el)}));
+ drawArrows();updateUI();
+}
+function clickSquare(sq){
+ if(game.game_over())return;
+ if(selected){if(sq===selected){selected=null;legal=[];render();return}
+  const move=game.move({from:selected,to:sq,promotion:'q'});
+  if(move){lastMove=move;selected=null;legal=[];annotations=[];render();afterHumanMove();return}
+ }
+ const p=game.get(sq);
+ if(p&&p.color==='w'){selected=sq;legal=game.moves({square:sq,verbose:true}).map(m=>m.to)}else{selected=null;legal=[]}
+ render();
+}
+function afterHumanMove(){if(game.game_over()){finishGame();return}if(thinking){return}if(queue.length&&$('autoPremove').checked){runPremove();return}aiTurn()}
+function runPremove(){if(!queue.length||game.game_over())return;const m=queue.shift();let result=game.move({from:m.from,to:m.to,promotion:m.promotion||'q'});if(result){lastMove=result;render();if(game.game_over()){finishGame();return}setTimeout(aiTurn,120)}else{render();aiTurn()}}
+async function aiTurn(){
+ if(thinking||game.game_over()||game.turn()!=='b')return;thinking=true;$('status').textContent='THINKING…';$('status').style.color='var(--gold)';render();
+ const endpoint=$('apiUrl').value.trim();
+ try{
+  const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fen:game.fen(),moves:game.history(),legalMoves:game.moves(),personality:'Witty, playful, competitive chess opponent. Friendly Gen Z humor. Return one legal SAN move and a short comment.',userMessage:''})});
+  if(!res.ok)throw new Error('AI endpoint returned '+res.status);
+  const data=await res.json();let move=game.move(data.move,{sloppy:true});
+  if(!move)throw new Error('AI returned an illegal move');
+  lastMove=move;addMessage('ai',data.comment||'Your move.'); 
+ }catch(err){
+  const moves=game.moves({verbose:true});if(!moves.length){thinking=false;finishGame();return}
+  const chosen=moves[Math.floor(Math.random()*moves.length)];lastMove=game.move({from:chosen.from,to:chosen.to,promotion:chosen.promotion||'q'});
+  addMessage('ai','AI endpoint is not connected yet, so I played a temporary random legal move. Deploy the backend to enable the ChatGPT opponent. ⚙️');
+ }
+ thinking=false;$('status').textContent='YOUR TURN';$('status').style.color='var(--accent)';render();
+ if(queue.length&&$('autoPremove').checked){setTimeout(runPremove,160)}
+ if(game.game_over())finishGame();
+}
+function addMessage(who,text){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;$('chat').append(d);$('chat').scrollTop=$('chat').scrollHeight}
+function finishGame(){const msg=game.in_checkmate()?(game.turn()==='w'?'ChatGPT wins by checkmate. Pain.':'CHECKMATE! XAVIER WINS. I got cooked. 💀'):game.in_draw()?'Draw. Nobody gets bragging rights.':'Game over.';$('status').textContent='GAME OVER';addMessage('ai',msg);render()}
+function updateUI(){
+ $('moveCount').textContent=game.history().length+' PLY';$('moves').innerHTML='';
+ const h=game.history();if(!h.length){$('moves').innerHTML='<span>—</span><span>Game not started</span>';return}
+ for(let i=0;i<h.length;i+=2){let n=document.createElement('span'),w=document.createElement('span'),b=document.createElement('span');n.textContent=(i/2+1)+'.';w.textContent=h[i]||'';b.textContent=h[i+1]||'';$('moves').append(n,w,b)}
+ $('queueCount').textContent=queue.length+' QUEUED';$('queue').textContent=queue.length?queue.map((m,i)=>(i+1)+'. '+m.from+'→'+m.to).join('   ·   '):'Queue moves while ChatGPT is thinking. Select a piece and destination.';
+ $('undo').disabled=!h.length;$('resign').disabled=game.game_over();
+}
+function addArrow(from,to){if(!arrowsOn){arrowsOn=true;$('arrowsToggle').classList.add('active');$('arrowsToggle').textContent='➤ Arrows: ON'}annotations.push({from,to});drawArrows()}
+function drawArrows(){arrowsSvg.innerHTML='';if(!arrowsOn)return;annotations.forEach(a=>{const p=coords(a.from),q=coords(a.to),x1=p.x*100+50,y1=p.y*100+50,x2=q.x*100+50,y2=q.y*100+50;const ns='http://www.w3.org/2000/svg';let line=document.createElementNS(ns,'line');line.setAttribute('x1',x1);line.setAttribute('y1',y1);line.setAttribute('x2',x2);line.setAttribute('y2',y2);line.setAttribute('stroke','#5dba45');line.setAttribute('stroke-width','13');line.setAttribute('stroke-linecap','round');line.setAttribute('opacity','.83');line.setAttribute('marker-end','url(#ah)');arrowsSvg.append(line)});let defs=document.createElementNS('http://www.w3.org/2000/svg','defs'),marker=document.createElementNS('http://www.w3.org/2000/svg','marker');marker.setAttribute('id','ah');marker.setAttribute('markerWidth','6');marker.setAttribute('markerHeight','6');marker.setAttribute('refX','5');marker.setAttribute('refY','3');marker.setAttribute('orient','auto');let path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M0,0 L6,3 L0,6 Z');path.setAttribute('fill','#5dba45');marker.append(path);defs.append(marker);arrowsSvg.prepend(defs)}
+$('arrowsToggle').onclick=()=>{arrowsOn=!arrowsOn;$('arrowsToggle').classList.toggle('active',arrowsOn);$('arrowsToggle').textContent='➤ Arrows: '+(arrowsOn?'ON':'OFF');drawArrows()};
+$('clearArrows').onclick=()=>{annotations=[];drawArrows()};
+$('flip').onclick=()=>{flipped=!flipped;render()};
+$('newGame').onclick=()=>{game.reset();selected=null;legal=[];queue=[];lastMove=null;annotations=[];thinking=false;$('status').textContent='READY';$('chat').innerHTML='<div class="msg ai">New game. I have absolutely learned nothing from last time. Your move. ♟️</div>';render()};
+$('undo').onclick=()=>{if(thinking)return;game.undo();game.undo();queue=[];lastMove=null;render();if(game.turn()==='b')aiTurn()};
+$('clearQueue').onclick=()=>{queue=[];render()};
+$('resign').onclick=()=>{addMessage('ai','Resignation accepted. We take those. 😭');$('status').textContent='RESIGNED';game.reset();queue=[];render()};
+$('showCoords').onchange=render;
+$('chatForm').onsubmit=async e=>{e.preventDefault();const input=$('chatInput'),text=input.value.trim();if(!text)return;input.value='';addMessage('user',text);try{const res=await fetch($('apiUrl').value.trim(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fen:game.fen(),moves:game.history(),legalMoves:game.moves(),userMessage:text,chatOnly:true})});if(!res.ok)throw Error();const d=await res.json();addMessage('ai',d.comment||'I have no words. Yet.')}catch{addMessage('ai','Chat endpoint not connected yet. Once the backend is deployed, we can talk between moves too.')}};
+render();
+})();
+</script>
+</body></html>
