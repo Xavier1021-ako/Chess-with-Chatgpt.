@@ -54,12 +54,27 @@ function render(){
 }
 function clickSquare(sq){
  if(game.game_over())return;
- if(selected){if(sq===selected){selected=null;legal=[];render();return}
-  const move=game.move({from:selected,to:sq,promotion:'q'});
-  if(move){lastMove=move;selected=null;legal=[];annotations=[];render();afterHumanMove();return}
+ if(selected){
+  if(sq===selected){selected=null;legal=[];render();return}
+  if(thinking && game.turn()==='b'){
+   const piece=game.get(selected);
+   if(piece&&piece.color==='w'){
+    queue.push({from:selected,to:sq,promotion:'q'});selected=null;legal=[];render();return;
+   }
+  } else {
+   const move=game.move({from:selected,to:sq,promotion:'q'});
+   if(move){lastMove=move;selected=null;legal=[];annotations=[];render();afterHumanMove();return}
+  }
  }
  const p=game.get(sq);
- if(p&&p.color==='w'){selected=sq;legal=game.moves({square:sq,verbose:true}).map(m=>m.to)}else{selected=null;legal=[]}
+ if(p&&p.color==='w'){
+  selected=sq;
+  if(thinking && game.turn()==='b'){
+   const whiteFen=game.fen().replace(' b ',' w ');
+   const preview=new Chess(whiteFen);
+   legal=preview.moves({square:sq,verbose:true}).map(m=>m.to);
+  } else legal=game.moves({square:sq,verbose:true}).map(m=>m.to);
+ } else {selected=null;legal=[]}
  render();
 }
 function afterHumanMove(){if(game.game_over()){finishGame();return}if(thinking){return}if(queue.length&&$('autoPremove').checked){runPremove();return}aiTurn()}
